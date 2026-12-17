@@ -1,0 +1,1046 @@
+/*
+ * Widget styles, injected into the shadow root as a single <style> element.
+ *
+ * Minified into src/widget/styles.gen.ts by scripts/build-styles.ts and
+ * imported from there — nothing imports this file directly. Comments and
+ * whitespace here are free: esbuild strips them before they reach a reader.
+ * They did not used to be. This block lived as a template literal inside
+ * embed.ts, where esbuild cannot see it, so all 5,335 bytes of comments
+ * shipped to every visitor (#79).
+ *
+ * The --gr-* / --garrul-* two-layer theming contract is documented in
+ * docs/THEMING.md. The public --garrul-* names are semver-protected;
+ * minification never touches custom property names.
+ */
+:host {
+	all: initial;
+	/* Default 0 keeps the widget flush with surrounding host text. Opt-in for
+	   hosts that set --garrul-bg and want breathing room inside the panel. */
+	/* 0px, not 0: .gr-turnstile feeds this into calc() beside lengths, where a
+	   unitless 0 invalidates the whole expression. For the same reason the
+	   public var is documented as one length: a two-value shorthand pads fine
+	   but invalidates that calc(), dropping the narrow-screen offset. */
+	--gr-pad: var(--garrul-padding, 0px);
+	padding: var(--gr-pad);
+	display: block;
+	/* Native UI is painted by the UA, not by our --gr-* vars: <select> popups,
+	   scrollbars, focus rings, the text-field caret. Without this they stay
+	   light while everything around them goes dark. `light dark` means "follow
+	   the OS", which is what the @media block below does for our own colors —
+	   the two forced-theme rules further down override both together. */
+	color-scheme: light dark;
+	/* Private theme layer. Every rule below uses these --gr-* vars; each one
+	   chains through the public, semver-protected --garrul-* contract var (so a
+	   host's explicit override always wins) down to a light default. Dark mode
+	   redefines ONLY these --gr-* values — the public vars are never renamed or
+	   given new meaning. In light mode this is pixel-identical to the old CSS. */
+	--gr-font: var(--garrul-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	--gr-fg: var(--garrul-fg, #1a1a1a);
+	--gr-bg: var(--garrul-bg, transparent);
+	--gr-font-size: var(--garrul-font-size, 15px);
+	--gr-input-bg: var(--garrul-input-bg, #fff);
+	--gr-border: var(--garrul-border, #d0d3d8);
+	--gr-radius: var(--garrul-radius, 6px);
+	--gr-muted: var(--garrul-muted, #59606d);
+	--gr-accent: var(--garrul-accent, #2563eb);
+	--gr-accent-fg: var(--garrul-accent-fg, #fff);
+	--gr-link: var(--garrul-link, #2563eb);
+	--gr-error: var(--garrul-error, #b91c1c);
+	--gr-notice: var(--garrul-notice, #1e6091);
+	--gr-badge-bg: var(--garrul-badge-bg, #e0e7ff);
+	--gr-badge-fg: var(--garrul-badge-fg, #1e3a8a);
+	--gr-skel: var(--garrul-skel, #e7e9ec);
+	/* Additive vars (new in this release; non-breaking). See docs/THEMING.md. */
+	--gr-surface: var(--garrul-surface, #f7f8fa);
+	--gr-hover: var(--garrul-hover, #eef0f3);
+	--gr-accent-hover: var(--garrul-accent-hover, #1d4ed8);
+	--gr-vote-active: var(--garrul-vote-active, var(--gr-badge-bg));
+	--gr-shadow: var(--garrul-shadow, 0 1px 2px rgba(0,0,0,.06));
+	/* Duration for every state transition in the widget. Short on purpose:
+	   long enough to read as a transition, short enough that a fast clicker
+	   never waits on it. Set --garrul-motion: 0ms to opt out entirely; the
+	   prefers-reduced-motion block below overrides both. */
+	--gr-motion: var(--garrul-motion, 120ms);
+	font-family: var(--gr-font);
+	color: var(--gr-fg);
+	background: var(--gr-bg);
+	font-size: var(--gr-font-size);
+	line-height: 1.5;
+}
+/* Built-in dark mode. Each --gr-* is redefined with a DARK fallback but still
+   reads the public --garrul-* first, so a host's explicit override keeps
+   winning in dark too. Precedence (highest first): host --garrul-* override >
+   data-theme="dark"|"light" > OS prefers-color-scheme > light default.
+   Zero JS: CSS reacts to a static data-theme attribute the host may set on
+   #garrul (like data-slug). The media block excludes data-theme="light" so an
+   explicit light choice always beats a dark OS; the [data-theme="dark"] rule
+   forces dark regardless of OS and, coming later in source order, wins. */
+@media (prefers-color-scheme: dark) {
+	:host(:not([data-theme="light"])) {
+		--gr-fg: var(--garrul-fg, #e6e8eb);
+		--gr-bg: var(--garrul-bg, #12161a);
+		--gr-input-bg: var(--garrul-input-bg, #1b1f24);
+		--gr-border: var(--garrul-border, #2e353d);
+		--gr-muted: var(--garrul-muted, #9aa3b0);
+		--gr-accent: var(--garrul-accent, #3b82f6);
+		--gr-accent-fg: var(--garrul-accent-fg, #0b1220);
+		--gr-link: var(--garrul-link, #6aa9ff);
+		--gr-error: var(--garrul-error, #f08a8a);
+		--gr-notice: var(--garrul-notice, #6cb6e8);
+		--gr-badge-bg: var(--garrul-badge-bg, #1e2a44);
+		--gr-badge-fg: var(--garrul-badge-fg, #c9d9f5);
+		--gr-skel: var(--garrul-skel, #2a2f36);
+		--gr-surface: var(--garrul-surface, #1b1f24);
+		--gr-hover: var(--garrul-hover, #23282e);
+		--gr-accent-hover: var(--garrul-accent-hover, #60a5fa);
+		--gr-shadow: var(--garrul-shadow, 0 1px 2px rgba(0,0,0,.5));
+	}
+}
+:host([data-theme="dark"]) {
+	color-scheme: dark;
+	--gr-fg: var(--garrul-fg, #e6e8eb);
+	--gr-bg: var(--garrul-bg, #12161a);
+	--gr-input-bg: var(--garrul-input-bg, #1b1f24);
+	--gr-border: var(--garrul-border, #2e353d);
+	--gr-muted: var(--garrul-muted, #9aa3b0);
+	--gr-accent: var(--garrul-accent, #3b82f6);
+	--gr-accent-fg: var(--garrul-accent-fg, #0b1220);
+	--gr-link: var(--garrul-link, #6aa9ff);
+	--gr-error: var(--garrul-error, #f08a8a);
+	--gr-notice: var(--garrul-notice, #6cb6e8);
+	--gr-badge-bg: var(--garrul-badge-bg, #1e2a44);
+	--gr-badge-fg: var(--garrul-badge-fg, #c9d9f5);
+	--gr-skel: var(--garrul-skel, #2a2f36);
+	--gr-surface: var(--garrul-surface, #1b1f24);
+	--gr-hover: var(--garrul-hover, #23282e);
+	--gr-accent-hover: var(--garrul-accent-hover, #60a5fa);
+	--gr-shadow: var(--garrul-shadow, 0 1px 2px rgba(0,0,0,.5));
+}
+/* The light half of the forced-theme pair. Almost every --gr-* token is
+   already the :host default, so only two things need saying. `color-scheme:
+   light dark` up top follows the OS, which is exactly wrong once the host has
+   pinned a theme — a dark-OS reader on a data-theme="light" widget would get a
+   dark <select> popup floating over a light thread. And --gr-bg: a *pinned*
+   light widget is the one light case that can land on a dark host page, where
+   the transparent default fails contrast wholesale, so forcing light also
+   paints a concrete background. The default/auto light palette stays
+   transparent on purpose — repainting every existing install is a product
+   decision this rule deliberately avoids. Presets never set --gr-bg, so this
+   one rule covers all of them; --garrul-bg still wins for host overrides. */
+:host([data-theme="light"]) {
+	color-scheme: light;
+	--gr-bg: var(--garrul-bg, #fff);
+}
+
+/* ---- Presets ----------------------------------------------------------
+   Named palettes selected with `data-preset` on the #garrul element, next to
+   data-slug and data-theme. Zero JS, same as data-theme.
+
+   THEMING.md exposed 21 variables and no worked examples, which is a fine
+   contract and a bad first impression: the answer to "can it look like my
+   site" was "here are 21 variables, write your own CSS". These are that CSS,
+   shipped.
+
+   Three rules per preset, in this order, and the order is load-bearing:
+     1. the light palette, unconditional;
+     2. the same preset under a dark OS, unless the host pinned light;
+     3. the same preset under a forced data-theme="dark".
+   Rules 2 and 3 carry two attribute selectors to rule 1's one, so they win on
+   specificity as well as source order. All of it sits after the base theme
+   blocks above, so a preset beats the built-in palette — and every value still
+   chains through its public --garrul-* var, so a host override beats the
+   preset. Precedence end to end: host override > preset > theme > light.
+
+   Adding a preset is non-breaking. Renaming or removing one is not — the
+   attribute values are as public as the variable names (docs/THEMING.md). */
+
+/* Monochrome and flat: the accent collapses onto the text color, the shadow
+   goes, corners go nearly square. Needs no dark twin — every value is
+   expressed in terms of another --gr-* token, so it inherits whichever palette
+   is active instead of hard-coding one. */
+:host([data-preset="minimal"]) {
+	--gr-accent: var(--garrul-accent, var(--gr-fg));
+	--gr-accent-fg: var(--garrul-accent-fg, var(--gr-input-bg));
+	--gr-accent-hover: var(--garrul-accent-hover, var(--gr-muted));
+	--gr-link: var(--garrul-link, var(--gr-fg));
+	--gr-radius: var(--garrul-radius, 3px);
+	--gr-shadow: var(--garrul-shadow, none);
+	/* --gr-surface is deliberately left alone. Flattening it to transparent
+	   reads well on the composer card and erases code blocks and inline code,
+	   which are backed by the same token. */
+	--gr-badge-bg: var(--garrul-badge-bg, var(--gr-hover));
+	--gr-badge-fg: var(--garrul-badge-fg, var(--gr-fg));
+}
+
+/* Rounded, violet, gently tinted surfaces — the "friendly blog" end. */
+:host([data-preset="soft"]) {
+	--gr-radius: var(--garrul-radius, 12px);
+	--gr-accent: var(--garrul-accent, #7c3aed);
+	--gr-accent-hover: var(--garrul-accent-hover, #6d28d9);
+	--gr-link: var(--garrul-link, #6d28d9);
+	--gr-border: var(--garrul-border, #e0d8f2);
+	--gr-surface: var(--garrul-surface, #faf8ff);
+	--gr-hover: var(--garrul-hover, #f1ebff);
+	--gr-badge-bg: var(--garrul-badge-bg, #ede4ff);
+	--gr-badge-fg: var(--garrul-badge-fg, #4c1d95);
+	--gr-shadow: var(--garrul-shadow, 0 2px 8px rgba(76,29,149,.10));
+}
+@media (prefers-color-scheme: dark) {
+	:host([data-preset="soft"]:not([data-theme="light"])) {
+		--gr-accent: var(--garrul-accent, #a78bfa);
+		--gr-accent-hover: var(--garrul-accent-hover, #c4b5fd);
+		--gr-accent-fg: var(--garrul-accent-fg, #1a1024);
+		--gr-link: var(--garrul-link, #c4b5fd);
+		--gr-border: var(--garrul-border, #38304a);
+		--gr-input-bg: var(--garrul-input-bg, #1c1a24);
+		--gr-surface: var(--garrul-surface, #1c1a24);
+		--gr-hover: var(--garrul-hover, #262030);
+		--gr-badge-bg: var(--garrul-badge-bg, #2c2440);
+		--gr-badge-fg: var(--garrul-badge-fg, #ddd0ff);
+	}
+}
+:host([data-preset="soft"][data-theme="dark"]) {
+	--gr-accent: var(--garrul-accent, #a78bfa);
+	--gr-accent-hover: var(--garrul-accent-hover, #c4b5fd);
+	--gr-accent-fg: var(--garrul-accent-fg, #1a1024);
+	--gr-link: var(--garrul-link, #c4b5fd);
+	--gr-border: var(--garrul-border, #38304a);
+	--gr-input-bg: var(--garrul-input-bg, #1c1a24);
+	--gr-surface: var(--garrul-surface, #1c1a24);
+	--gr-hover: var(--garrul-hover, #262030);
+	--gr-badge-bg: var(--garrul-badge-bg, #2c2440);
+	--gr-badge-fg: var(--garrul-badge-fg, #ddd0ff);
+}
+
+/* Maximum legibility: black-on-white (or the inverse), hard borders, no
+   shadow, near-square corners. For documentation sites and anyone with a
+   contrast floor to meet — every pair here clears WCAG AA at body size. */
+:host([data-preset="contrast"]) {
+	--gr-radius: var(--garrul-radius, 2px);
+	--gr-fg: var(--garrul-fg, #000);
+	--gr-muted: var(--garrul-muted, #3f3f46);
+	--gr-border: var(--garrul-border, #52525b);
+	--gr-accent: var(--garrul-accent, #0b3d91);
+	--gr-accent-hover: var(--garrul-accent-hover, #062a67);
+	--gr-link: var(--garrul-link, #0b3d91);
+	--gr-error: var(--garrul-error, #991b1b);
+	--gr-notice: var(--garrul-notice, #14507a);
+	--gr-surface: var(--garrul-surface, #f4f4f5);
+	--gr-hover: var(--garrul-hover, #e4e4e7);
+	--gr-badge-bg: var(--garrul-badge-bg, #e4e4e7);
+	--gr-badge-fg: var(--garrul-badge-fg, #000);
+	--gr-shadow: var(--garrul-shadow, none);
+}
+@media (prefers-color-scheme: dark) {
+	:host([data-preset="contrast"]:not([data-theme="light"])) {
+		--gr-fg: var(--garrul-fg, #fff);
+		--gr-muted: var(--garrul-muted, #d4d4d8);
+		--gr-border: var(--garrul-border, #a1a1aa);
+		--gr-input-bg: var(--garrul-input-bg, #000);
+		--gr-accent: var(--garrul-accent, #9ec5ff);
+		--gr-accent-fg: var(--garrul-accent-fg, #000);
+		--gr-accent-hover: var(--garrul-accent-hover, #c7ddff);
+		--gr-link: var(--garrul-link, #9ec5ff);
+		--gr-error: var(--garrul-error, #ff9f9f);
+		--gr-notice: var(--garrul-notice, #8ecbf5);
+		--gr-surface: var(--garrul-surface, #0a0a0a);
+		--gr-hover: var(--garrul-hover, #27272a);
+		--gr-badge-bg: var(--garrul-badge-bg, #27272a);
+		--gr-badge-fg: var(--garrul-badge-fg, #fff);
+		--gr-skel: var(--garrul-skel, #3f3f46);
+	}
+}
+:host([data-preset="contrast"][data-theme="dark"]) {
+	--gr-fg: var(--garrul-fg, #fff);
+	--gr-muted: var(--garrul-muted, #d4d4d8);
+	--gr-border: var(--garrul-border, #a1a1aa);
+	--gr-input-bg: var(--garrul-input-bg, #000);
+	--gr-accent: var(--garrul-accent, #9ec5ff);
+	--gr-accent-fg: var(--garrul-accent-fg, #000);
+	--gr-accent-hover: var(--garrul-accent-hover, #c7ddff);
+	--gr-link: var(--garrul-link, #9ec5ff);
+	--gr-error: var(--garrul-error, #ff9f9f);
+	--gr-notice: var(--garrul-notice, #8ecbf5);
+	--gr-surface: var(--garrul-surface, #0a0a0a);
+	--gr-hover: var(--garrul-hover, #27272a);
+	--gr-badge-bg: var(--garrul-badge-bg, #27272a);
+	--gr-badge-fg: var(--garrul-badge-fg, #fff);
+	--gr-skel: var(--garrul-skel, #3f3f46);
+}
+
+* { box-sizing: border-box; }
+.gr-root { display: flex; flex-direction: column; gap: 1rem; }
+.gr-form { display: flex; flex-direction: column; gap: 0.5rem; }
+/* Every text field in the widget, whichever form it belongs to. Reply and edit
+   composers are .gr-reply-form, not .gr-form, so they have to be named here
+   explicitly. Left out, they fall through to the UA defaults — 13px monospace,
+   square grey border, 2px padding — next to a themed 15px composer, and ignore
+   the public --garrul-font/-input-bg/-border/-radius contract. That reads as
+   harmless in the light theme only because a UA textarea is white and so is the
+   default --garrul-input-bg; in dark mode it was a white box with black text. */
+.gr-form input, .gr-form textarea,
+.gr-reply-form input, .gr-reply-form textarea,
+.gr-subscribe-form input {
+	font: inherit; color: inherit;
+	background: var(--gr-input-bg);
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	padding: 0.5rem 0.7rem;
+}
+.gr-form textarea { min-height: 6em; resize: vertical; }
+.gr-compose {
+	display: flex; flex-direction: column; gap: 0.4rem;
+	background: var(--gr-surface);
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	padding: 0.6rem;
+	box-shadow: var(--gr-shadow);
+}
+/* Nested reply/edit composers sit inside an already-bordered thread, so drop
+   the card chrome (surface fill, border, shadow, padding) to avoid a box in a
+   box — they blend into the thread instead of stacking another raised card. */
+.gr-compose.gr-compose-nested {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	padding: 0;
+}
+/* The Write tabpanel wraps the textarea + hint row; it repeats the composer's
+   column gap so the grouping is invisible. display:flex would beat the
+   [hidden] attribute, so the hidden state needs its own rule. */
+.gr-write { display: flex; flex-direction: column; gap: 0.4rem; }
+.gr-write[hidden] { display: none; }
+.gr-compose-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 0.25rem 0.5rem;
+}
+.gr-tabs { display: flex; gap: 0.25rem; }
+.gr-tab {
+	font: inherit;
+	font-size: 0.85em;
+	background: transparent;
+	color: var(--gr-muted);
+	border: 1px solid transparent;
+	border-radius: var(--gr-radius) var(--gr-radius) 0 0;
+	padding: 0.3rem 0.7rem;
+	cursor: pointer;
+	align-self: flex-start;
+}
+.gr-tab.gr-tab-active {
+	color: var(--gr-fg);
+	border-color: var(--gr-border);
+	border-bottom-color: var(--gr-input-bg);
+	background: var(--gr-input-bg);
+	font-weight: 600;
+}
+.gr-preview {
+	min-height: 6em;
+	background: var(--gr-input-bg);
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	padding: 0.5rem 0.7rem;
+}
+.gr-preview[hidden] { display: none; }
+.gr-toolbar { display: flex; gap: 0.2rem; flex-wrap: wrap; }
+.gr-toolbar[hidden] { display: none; }
+.gr-toolbar-btn {
+	font: inherit;
+	font-size: 0.85em;
+	line-height: 1.4;
+	min-width: 1.9em;
+	background: var(--gr-input-bg);
+	color: var(--gr-fg);
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	padding: 0.2rem 0.45rem;
+	cursor: pointer;
+	align-self: flex-start;
+}
+/* Motion. There were no transitions anywhere in this file, so every hover,
+   vote, sort and collapse snapped between two states. One token drives all of
+   them, which is what lets the reduced-motion block at the bottom switch the
+   whole widget off by redefining a single variable rather than hunting rules.
+   Paint properties only — never `all`, which would sweep in height and animate
+   the composer's autosize into a rubber band. */
+.gr-toolbar-btn, .gr-submit, .gr-actions button, .gr-low-score,
+.gr-vote, .gr-reaction, .gr-sort select, .gr-loadmore, .gr-live, .gr-collapse, .gr-showmore,
+.gr-signin button, .gr-signed button, .gr-attribution a, .gr-form .gr-forget {
+	transition: background-color var(--gr-motion), border-color var(--gr-motion),
+		color var(--gr-motion), opacity var(--gr-motion);
+}
+.gr-toolbar-btn:hover { background: var(--gr-hover); border-color: var(--gr-accent); }
+/* One focus ring for every interactive control in the shadow tree, including links. */
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+	outline: 2px solid var(--gr-accent);
+	outline-offset: 2px;
+}
+.gr-md-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.8em; color: var(--gr-muted); }
+/* Must stay after the rule above: same specificity, so source order is what
+   lets Preview mode hide the row. */
+.gr-md-hint[hidden] { display: none; }
+/* A keyboard hint is noise on a phone, and this row is already tight there. */
+@media (pointer: coarse) { .gr-kbd-hint { display: none; } }
+/* Deliberately not a live region: it changes on every keystroke, and a screen
+   reader narrating "412 characters left, 411 characters left" over someone
+   typing is worse than silence. The over-limit rejection is announced by the
+   composer's status box, which is polite and only speaks once. */
+.gr-count[hidden] { display: none; }
+.gr-count.is-over { color: var(--gr-error); font-weight: 600; }
+/* Physical left, deliberately: top is what keeps this out of scrollable
+   overflow, and an inline-axis offset would scroll on an RTL page. */
+.gr-honeypot { position: absolute; left: -9999px; top: -9999px; }
+.gr-form .gr-notify { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; cursor: pointer; }
+.gr-form .gr-notify .gr-notify-cb { width: auto; }
+/* "Not you?" under a remembered name. The bare text look of the comment
+   actions, muted until hover: an escape hatch, not a call to action. */
+.gr-form .gr-forget {
+	align-self: flex-start;
+	font: inherit; font-size: 0.85em;
+	background: transparent; color: var(--gr-muted);
+	border: none; padding: 0; min-height: 24px; cursor: pointer;
+}
+.gr-form .gr-forget:hover { color: var(--gr-link); }
+/* Reply forms are not .gr-form, so the staff toggle is styled unscoped. */
+.gr-staff-toggle { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9em; cursor: pointer; }
+.gr-staff-toggle .gr-staff-cb { width: auto; }
+.gr-form .gr-email-input[hidden] { display: none; }
+/* The frame is a fixed 300px, which barely fits a 320px phone even with no
+   root padding. When the content box is narrower than 300px, pull the slot
+   into the root's --garrul-padding (never past it) so opting into padding
+   doesn't push the challenge past the viewport. Wide layouts compute 0. */
+.gr-turnstile {
+	margin-inline-start: max(calc(-1 * var(--gr-pad)), min(0px, calc(100% + var(--gr-pad) - 300px)));
+}
+/* The slot sits empty until the visitor focuses the composer and the frame
+   mounts. As a flex child of .gr-form (gap: 0.5rem) an empty div still
+   contributes its share of the gap, so collapse it while it has no children.
+   No min-height reservation is needed: .gr-turnstile-frame below carries
+   explicit dimensions and an iframe is a replaced element, so its box is
+   reserved at appendChild rather than at load. */
+.gr-turnstile:empty { display: none; }
+.gr-turnstile-frame {
+	border: 0;
+	width: 300px;
+	/* A reply nested a few levels deep has a content box under 300px on a 320px
+	   phone; without this the frame pushes the page wider than the viewport. */
+	max-width: 100%;
+	height: 70px;
+	display: block;
+	color-scheme: light dark;
+}
+/* A class, not a `button` descendant selector: the Write/Preview tabs and
+   the Markdown toolbar are also <button>s inside the form, and a descendant
+   selector here outranks their own class rules, repainting them in the
+   accent palette. */
+.gr-form .gr-submit {
+	font: inherit;
+	background: var(--gr-accent);
+	color: var(--gr-accent-fg);
+	border: none;
+	border-radius: var(--gr-radius);
+	padding: 0.55rem 1rem;
+	cursor: pointer;
+	align-self: flex-start;
+}
+.gr-form .gr-submit:hover:not([disabled]) { background: var(--gr-accent-hover); }
+.gr-form .gr-submit[disabled] { opacity: 0.6; cursor: progress; }
+.gr-error {
+	color: var(--gr-error);
+	font-size: 0.9em;
+	background: var(--gr-surface);
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	padding: 0.5rem 0.7rem;
+}
+/* Collapses an empty composer status box without taking it out of the a11y
+   tree (it's a live region). Absolute, not zero-height, so it stops being a
+   flex item and stops earning a gap. See statusBox() for why. */
+.gr-error:empty {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+/* Visible only to assistive tech. The rule above collapses a live region while
+   keeping it announceable; this one hides content permanently, for text that
+   belongs in an element's accessible name but not on screen. `clip-path` rather
+   than `display: none`, which takes it out of the a11y tree and so defeats the
+   point. No offsets are set, so it stays at its static position and cannot
+   extend the page. */
+.gr-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
+.gr-error.is-notice { color: var(--gr-notice); }
+/* Composer submit errors are inline (text only) — a box-in-a-box reads too
+   heavy next to the composer. The :not(.is-notice) guard keeps the boxed
+   styling for notices that reuse this same element by toggling .is-notice:
+   today that's the two recoverable Turnstile states, "solve the challenge"
+   and "the check didn't load". */
+.gr-error.is-inline:not(.is-notice) {
+	background: transparent;
+	border: 0;
+	padding: 0;
+}
+.gr-list { display: flex; flex-direction: column; gap: 1rem; }
+.gr-thread { display: flex; flex-direction: column; gap: 0.75rem; }
+/* Logical, not physical, throughout: direction inherits through the shadow
+   boundary, so a physical padding-left would strand the nesting rail on the
+   wrong side of the replies it indents on an RTL host page. */
+.gr-replies { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem; padding-inline-start: 1.25rem; border-inline-start: 2px solid var(--gr-border); }
+.gr-comment { display: flex; gap: 0.75rem; }
+/* The comment a permalink just landed on, for 2 s (revealHashTarget in
+   embed.ts). A static outline, no transition: nothing moves, so reduced
+   motion needs no override. */
+.gr-target { outline: 2px solid var(--gr-accent); outline-offset: 4px; }
+/* The reader's own comment, rendered from the POST echo rather than fetched
+   back (see insertPostedNode). It stays marked until the next real load
+   replaces the tree, because under `old` and `top` its position is provisional
+   — the accent is what makes the render read as "here is what you posted"
+   instead of as a claim about where it sits in the thread. Logical properties,
+   like the nesting rail above, so it lands on the right side on an RTL host.
+   Deliberately quiet: it sits next to a "Pending approval" badge often enough
+   that two loud signals would compete. */
+.gr-thread[data-posted] > .gr-comment {
+	border-inline-start: 2px solid var(--gr-accent);
+	padding-inline-start: 0.6rem;
+}
+.gr-comment[data-flat="1"] .gr-flatten { font-size: 0.85em; color: var(--gr-muted); margin-inline-end: 0.3em; unicode-bidi: isolate; overflow-wrap: anywhere; }
+.gr-avatar { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--gr-surface); box-shadow: 0 0 0 1px var(--gr-border); }
+.gr-avatar svg, .gr-avatar img { width: 100%; height: 100%; display: block; }
+.gr-main { flex: 1; min-width: 0; }
+.gr-meta { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+/* Names are user text. `isolate` keeps an RTL name (or a bidi control that
+   predates the server-side strip) from reordering the badge and timestamp
+   beside it; `anywhere` lets a 40-character unbroken name wrap inside the
+   flex row instead of pushing it wider than the thread. */
+.gr-name { font-weight: 600; unicode-bidi: isolate; overflow-wrap: anywhere; min-width: 0; }
+.gr-verified,
+.gr-pinned,
+.gr-staff {
+	background: var(--gr-badge-bg);
+	color: var(--gr-badge-fg);
+	font-size: 0.75em;
+	padding: 0.05em 0.4em;
+	border-radius: 999px;
+}
+/* Check mark via CSS: no SVG bytes in the bundle, and the empty alt text after
+   the slash keeps screen readers from announcing "check mark" before the
+   badge's own accessible sentence. Behind @supports because a browser that
+   doesn't know the alt-text form drops the whole declaration. */
+.gr-verified::before { content: "✓\00a0"; font-weight: 700; }
+@supports (content: "x" / "") { .gr-verified::before { content: "✓\00a0" / ""; } }
+.gr-time { color: var(--gr-muted); font-size: 0.85em; }
+.gr-edited { color: var(--gr-muted); font-size: 0.85em; font-style: italic; }
+/* The permalink wraps the timestamp, so it must read as metadata, not as a
+   second link competing with the author name. Colour and weight are inherited;
+   only hover reveals that it is clickable. */
+.gr-permalink {
+	display: inline-block;
+	min-height: 24px;
+	padding-block: 4px;
+	color: inherit;
+	text-decoration: none;
+}
+.gr-permalink:hover { text-decoration: underline; }
+.gr-pending {
+	color: var(--gr-notice);
+	border: 1px solid var(--gr-notice);
+	font-size: 0.75em;
+	padding: 0.05em 0.4em;
+	border-radius: 999px;
+}
+/* A body's direction belongs to whoever typed it, not to the site: plaintext
+   takes it per paragraph, from the first strong character. Share formatting
+   with .gr-preview so Preview matches rendered comments cleanly. */
+.gr-body { margin: 0.25rem 0 0; }
+.gr-body, .gr-preview { unicode-bidi: plaintext; overflow-wrap: break-word; }
+.gr-body p, .gr-preview p { margin: 0.3em 0; }
+.gr-body a, .gr-preview a { color: var(--gr-link); }
+.gr-body blockquote, .gr-preview blockquote {
+	margin: 0.4em 0;
+	padding: 0.25em 0.75em;
+	border-inline-start: 3px solid var(--gr-border);
+	color: var(--gr-muted);
+}
+.gr-body img, .gr-preview img { max-width: 100%; max-height: 480px; height: auto; display: block; }
+.gr-upload-status { margin-inline-start: 0.5rem; }
+.gr-upload-status:empty {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+/* Fenced code blocks. A UA-default <pre> neither wraps nor scrolls, so one long
+   line grew the widget past its column and pushed the *host page* into
+   horizontal scroll on narrow viewports. Scroll inside the block instead.
+   .gr-main already carries min-width: 0, without which this flex child would
+   refuse to shrink below its content and the rule would do nothing. */
+.gr-body pre, .gr-preview pre {
+	margin: 0.4em 0;
+	padding: 0.6em 0.75em;
+	max-width: 100%;
+	overflow-x: auto;
+	background: var(--gr-surface);
+	border-radius: var(--gr-radius);
+}
+.gr-body code, .gr-preview code {
+	padding: 0.1em 0.3em;
+	background: var(--gr-surface);
+	border-radius: var(--gr-radius);
+	font-size: 0.9em;
+	/* A long inline token (URL, hash) must break rather than widen the row. */
+	overflow-wrap: break-word;
+}
+.gr-body pre code, .gr-preview pre code { background: none; padding: 0; font-size: inherit; }
+.gr-deleted { color: var(--gr-muted); font-style: italic; }
+/* The <del> marks the tombstone programmatically; the bracket text already
+   carries it visually, so no strikethrough on top. */
+.gr-deleted del { text-decoration: none; }
+.gr-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.35rem; font-size: 0.85em; }
+.gr-actions button {
+	font: inherit;
+	background: transparent;
+	color: var(--gr-muted);
+	border: none;
+	padding: 0;
+	cursor: pointer;
+}
+/* Post-report confirmation that replaces the Report button in place. */
+.gr-reported { color: var(--gr-muted); font-size: 0.85em; }
+.gr-reported button { color: var(--gr-link); }
+/* Edit, plus how long is left to use it. The two travel in a wrapper because
+   .gr-actions is a 0.75rem-gap flex row and an unwrapped chip would sit as far
+   from its button as the next action does, reading as a third action rather
+   than a note on the second. */
+.gr-edit-window { display: inline-flex; align-items: baseline; gap: 0.35rem; }
+.gr-edit-left { color: var(--gr-muted); font-size: 0.9em; }
+/* Empty above the countdown threshold — a long edit window shows no chip at
+   all, so collapse it rather than leave the wrapper's gap beside the button. */
+.gr-edit-left:empty { display: none; }
+/* Two-step delete confirmation, in place of the Delete button. Sits inside
+   .gr-actions, so its buttons inherit the bare link styling from above. */
+.gr-confirm { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--gr-muted); }
+.gr-actions .gr-confirm-yes { color: var(--gr-error); font-weight: 600; }
+.gr-actions .gr-confirm-yes:hover { color: var(--gr-error); text-decoration: underline; }
+/* Low-score collapse toggle (community auto-collapse). Muted, inline, reads as
+   a stub line rather than a primary action. */
+.gr-low-score {
+	font: inherit;
+	font-size: 0.85em;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	margin: 0.25rem 0;
+	cursor: pointer;
+	color: var(--gr-muted);
+	align-self: flex-start;
+}
+.gr-low-score:hover { color: var(--gr-link); }
+/* Folded body is hidden via the [hidden] attribute; the rule below just
+   guarantees it across the Shadow DOM reset. */
+.gr-body[hidden] { display: none; }
+.gr-page-engage {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1.25rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--gr-border);
+}
+.gr-page-reactions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.gr-page-votes { display: flex; align-items: center; gap: 0.4rem; }
+/* The two prompts are deliberately identical: "What's your reaction?" and "Was
+   this helpful?" are the same kind of label sitting in the same kind of slot. */
+.gr-page-vote-label, .gr-page-react-prompt { color: var(--gr-muted); font-size: 0.9em; }
+.gr-reactions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.gr-reactions:empty { display: none; }
+.gr-reaction {
+	font: inherit;
+	background: var(--gr-input-bg);
+	color: var(--gr-fg);
+	border: 1px solid var(--gr-border);
+	border-radius: 999px;
+	padding: 0.05em 0.55em;
+	font-size: 0.85em;
+	cursor: pointer;
+	line-height: 1.5;
+}
+.gr-reaction[data-mine="1"] {
+	background: var(--gr-vote-active);
+	color: var(--gr-badge-fg);
+	border-color: var(--gr-accent);
+}
+.gr-reaction-count { margin-inline-start: 0.25em; font-variant-numeric: tabular-nums; }
+/* The widget ships no emoji artwork — 2-3KB gzipped of SVG for decoration would
+   spend bundle headroom that exists to absorb features. That makes the reader's
+   own font the renderer, so the stack has to be explicit: a Linux reader with a
+   monochrome fallback ahead of Noto Color Emoji gets outline glyphs, and
+   `font-variant-emoji` stops a browser rendering the text-default codepoints
+   (❤ in particular) as a black glyph. The families are listed only on the emoji
+   span so the count digits keep inheriting the host page's font. */
+.gr-reaction-emoji {
+	font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji",
+		"Twemoji Mozilla", "Android Emoji", sans-serif;
+	font-variant-emoji: emoji;
+	line-height: 1;
+}
+/* Article-bar cells only: emoji + count on one line, label under it. Six of
+   these per *comment* would be more chrome than the comment, so the per-comment
+   row keeps the compact pill and carries the same label as hidden text (.gr-sr)
+   inside the button instead. */
+.gr-reaction-labelled {
+	display: inline-flex;
+	flex-direction: column-reverse;
+	align-items: center;
+	gap: 0.15em;
+	border-radius: 10px;
+	padding: 0.3em 0.6em;
+	min-width: 3.5em;
+}
+.gr-reaction-labelled .gr-reaction-emoji { font-size: 1.25em; }
+.gr-reaction-face { display: inline-flex; align-items: center; }
+/* Dimmed with opacity rather than a colour, so it stays legible against both
+   the resting background and the accent one [data-mine="1"] switches to. */
+.gr-reaction-label { font-size: 0.85em; opacity: 0.75; white-space: nowrap; }
+.gr-votes { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.4rem; font-size: 0.85em; }
+.gr-vote {
+	font: inherit;
+	background: var(--gr-input-bg);
+	color: var(--gr-muted);
+	border: 1px solid var(--gr-border);
+	border-radius: 999px;
+	width: 1.8em;
+	height: 1.8em;
+	min-width: 24px;
+	min-height: 24px;
+	padding: 0;
+	line-height: 1;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.gr-vote:hover { color: var(--gr-link); }
+.gr-vote[data-mine="1"] {
+	background: var(--gr-vote-active);
+	color: var(--gr-badge-fg);
+	border-color: var(--gr-accent);
+}
+.gr-vote[disabled] { opacity: 0.6; cursor: progress; }
+.gr-vote-score { font-variant-numeric: tabular-nums; min-width: 1.2em; text-align: center; }
+/* Thread toolbar: sort on the left, subscribe bell on the right. The row
+   predates the bell, when it held nothing but the selector — hence the
+   margin-top moving here from .gr-sort, which now has no reason to own it. */
+.gr-threadbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
+.gr-sort { display: flex; gap: 0.4rem; align-items: center; font-size: 0.85em; color: var(--gr-muted); }
+/* margin-inline-start:auto keeps the bell right-aligned when it is the row's
+   only child — space-between alone would park it on the left. */
+.gr-subscribe { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-inline-start: auto; }
+/* Bordered like the sort select beside it, deliberately. A bare emoji floating
+   at the end of the row reads as decoration; the border is what says "press
+   me", and it is the only affordance a reader who never hovers will get, since
+   the meaning otherwise lives in title/aria-label alone. */
+.gr-subscribe-btn {
+	font: inherit;
+	background: var(--gr-input-bg);
+	border: 1px solid var(--gr-border);
+	padding: 0.2rem 0.45rem;
+	line-height: 1;
+	cursor: pointer;
+	border-radius: var(--gr-radius);
+}
+/* The bell and the submit both get disabled while a subscribe POST is open, so
+   they need the same busy treatment as the composer, the vote buttons and load
+   more — a control that stops responding without changing appearance reads as
+   broken. Declared before the :hover rule so specificity ascends; :hover still
+   matches a disabled button, hence the :not() guard. */
+.gr-subscribe-btn[disabled] { opacity: 0.6; cursor: progress; }
+.gr-subscribe-btn:hover:not([disabled]) { border-color: var(--gr-accent); }
+/* Awaiting confirmation: a subscription row exists, but no mail flows until the
+   reader clicks the emailed link. Neither 🔔 (nothing here yet) nor 🔕 (mail is
+   coming, press to stop) is true, so the glyph stays 🔔 and the dashed, dimmed
+   border carries the "not settled yet" half. Sighted readers get it from here;
+   everyone else gets it from the label, which says so in words. */
+.gr-subscribe-btn.gr-subscribe-pending { opacity: 0.7; border-style: dashed; }
+/* Text button, not another bordered pill: two equally-weighted controls side by
+   side would read as a choice between them, and the bell is the primary one. */
+.gr-subscribe-manage {
+	font: inherit;
+	font-size: 0.85em;
+	background: none;
+	border: 0;
+	padding: 0;
+	color: var(--gr-muted);
+	cursor: pointer;
+	text-decoration: underline;
+}
+.gr-subscribe-manage:hover { color: var(--gr-accent); }
+.gr-subscribe-form { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+/* Smaller than the composer's submit — this is an inline confirmation, not the
+   primary action on the page. */
+.gr-subscribe-form input { padding: 0.3rem 0.5rem; font-size: 0.9em; }
+.gr-subscribe-submit {
+	font: inherit;
+	font-size: 0.9em;
+	background: var(--gr-accent);
+	color: var(--gr-accent-fg);
+	border: none;
+	border-radius: var(--gr-radius);
+	padding: 0.35rem 0.7rem;
+	cursor: pointer;
+}
+.gr-subscribe-submit[disabled] { opacity: 0.6; cursor: progress; }
+.gr-subscribe-submit:hover:not([disabled]) { background: var(--gr-accent-hover); }
+.gr-subscribe-form[hidden] { display: none; }
+.gr-subscribe-status { font-size: 0.85em; color: var(--gr-muted); }
+/* Same treatment as .gr-error:empty, and for the same reason: the box is a live
+   region that has to stay in the a11y tree from mount, so it cannot be hidden
+   between announcements. Absolute rather than zero-height because it is a flex
+   child of .gr-subscribe (gap 0.4rem) and a flex item earns its share of the gap
+   however small it is. No offsets, so it cannot extend the page. */
+.gr-subscribe-status:empty {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+/* The manage panel is a list, not a control that belongs beside the bell, so it
+   takes the whole next line — flex-basis:100% is what forces the wrap inside
+   .gr-subscribe rather than letting it squeeze into the toolbar row. */
+.gr-subscribe-panel { flex-basis: 100%; font-size: 0.9em; }
+.gr-subscribe-panel[hidden] { display: none; }
+.gr-subscribe-list {
+	list-style: none;
+	margin: 0.4rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+}
+.gr-subscribe-list li { display: flex; gap: 0.5rem; align-items: baseline; }
+.gr-subscribe-title { flex: 1; }
+.gr-subscribe-drop {
+	font: inherit;
+	font-size: 0.85em;
+	background: var(--gr-input-bg);
+	color: var(--gr-fg);
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	padding: 0.1rem 0.4rem;
+	cursor: pointer;
+}
+.gr-subscribe-drop[disabled] { opacity: 0.6; cursor: progress; }
+.gr-subscribe-drop:hover:not([disabled]) { border-color: var(--gr-accent); }
+.gr-subscribe-empty { margin: 0.4rem 0 0; color: var(--gr-muted); }
+.gr-sort select {
+	font: inherit;
+	background: var(--gr-input-bg);
+	color: var(--gr-fg);
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	padding: 0.2rem 0.4rem;
+}
+.gr-sort select:hover { border-color: var(--gr-accent); }
+.gr-reply-form { margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
+/* 5em is the floor for an *empty* reply box — shorter than the top-level
+   composer's 6em, because a reply is nested inside a thread and shouldn't shove
+   the conversation down, but above the ~63px a bare 2-row textarea comes to at
+   the inherited 15px font, or the floor would be dead code. Prefilled edit
+   boxes grow past it via autoSize(). resize:vertical matches .gr-form textarea
+   — the grip has to stay (autoSize yields to it), and the UA default "both"
+   would let a drag push the box wider than the thread. */
+.gr-reply-form textarea { min-height: 5em; resize: vertical; }
+.gr-reply-form .gr-reply-actions { display: flex; gap: 0.5rem; }
+.gr-empty { color: var(--gr-muted); margin: 0; text-align: center; padding: 1.5rem 1rem; }
+.gr-loadmore {
+	font: inherit;
+	background: transparent;
+	color: var(--gr-link);
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	padding: 0.5rem 1rem;
+	cursor: pointer;
+	align-self: center;
+}
+.gr-loadmore[disabled] { opacity: 0.6; cursor: progress; }
+/* 极简省流模式: shown above the list when a tiny /counts poll sees new comments. */
+.gr-live {
+	font: inherit;
+	background: var(--gr-hover);
+	color: var(--gr-link);
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	padding: 0.5rem 1rem;
+	cursor: pointer;
+	align-self: center;
+}
+.gr-live[hidden] { display: none; }
+.gr-collapse, .gr-showmore {
+	font: inherit;
+	font-size: 0.85em;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+	align-self: flex-start;
+}
+.gr-collapse { color: var(--gr-muted); }
+.gr-collapse:hover { color: var(--gr-link); }
+.gr-showmore { color: var(--gr-link); margin-top: 0.25rem; }
+/* The sign-in row is a direct child of .gr-root, so what sits behind it is
+   --gr-bg — which defaults to transparent, i.e. the host page. We cannot know
+   that colour, so the buttons must not lean on their fill to read as pressable:
+   the label drops to --gr-muted/0.9em (matching .gr-signed below) and the
+   buttons re-raise to full --gr-fg at weight 600. The border borrows --gr-muted
+   because that token is contractually a *readable text* colour on the widget
+   background, so it guarantees a visible edge on any host palette — unlike
+   --gr-border, which is tuned for input fields sitting on --gr-input-bg. */
+.gr-signin { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.gr-signin .gr-signin-label { color: var(--gr-muted); font-size: 0.9em; }
+.gr-signin button {
+	font: inherit;
+	font-weight: 600;
+	background: var(--gr-input-bg);
+	color: var(--gr-fg);
+	border: 1px solid var(--gr-muted);
+	border-radius: var(--gr-radius);
+	padding: 0.4rem 0.8rem;
+	cursor: pointer;
+}
+.gr-signed { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; color: var(--gr-muted); font-size: 0.9em; }
+/* Same treatment as .gr-name: a long unbroken provider name wraps inside the
+   composer instead of widening it. */
+.gr-signed .gr-signed-name { color: var(--gr-fg); font-weight: 600; unicode-bidi: isolate; overflow-wrap: anywhere; min-width: 0; }
+.gr-signed button {
+	font: inherit;
+	background: transparent;
+	color: var(--gr-link);
+	border: none;
+	padding: 0;
+	cursor: pointer;
+	text-decoration: underline;
+}
+.gr-reply-form .gr-reply-actions button {
+	font: inherit;
+	border-radius: var(--gr-radius);
+	padding: 0.4rem 0.9rem;
+	cursor: pointer;
+	border: 1px solid var(--gr-border);
+	background: var(--gr-input-bg);
+	color: var(--gr-fg);
+}
+.gr-reply-form .gr-reply-actions button[type="submit"] {
+	background: var(--gr-accent);
+	color: var(--gr-accent-fg);
+	border-color: var(--gr-accent);
+}
+.gr-skel { background: var(--gr-skel); border-radius: 6px; animation: gr-pulse 1.2s ease-in-out infinite; }
+.gr-skel-line { height: 0.9em; }
+.gr-skel-avatar { width: 40px; height: 40px; border-radius: 50%; }
+@keyframes gr-pulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.45; }
+}
+/* An infinite opacity animation is the textbook trigger for this query — for
+   readers with vestibular disorders it is not a stylistic preference. The
+   skeleton still reads as "loading": it keeps its distinct --gr-skel fill and
+   its shape, it just stops breathing. Permalink scrolling is the other moving
+   part and is set in JS; see the matching check in embed.ts. */
+@media (prefers-reduced-motion: reduce) {
+	/* Zeroing the token switches off every transition in the file at once, and
+	   deliberately ignores a host's --garrul-motion: an accessibility setting
+	   the reader chose in their OS outranks a preference the site author had. */
+	:host { --gr-motion: 0ms; }
+	.gr-skel { animation: none; }
+}
+.gr-attribution {
+	font-size: 0.8em;
+	color: var(--gr-muted);
+	text-align: end;
+	margin: 0.5rem 0 0;
+}
+/* The attribution link is an inline box, so vertical padding grows its hit
+   target without moving the line it sits on. 6px each side clears 24px total
+   at the 0.8em footer size. */
+.gr-attribution a { color: inherit; text-decoration: none; padding-block: 6px; }
+.gr-attribution a:hover { text-decoration: underline; }
+.gr-actions button:hover { color: var(--gr-link); }
+.gr-signin button:hover { background: var(--gr-hover); border-color: var(--gr-accent); }
+/* Press feedback. Nothing acknowledged a press: the widget went from normal to
+   hover to "request finished", and a touch device never produces hover at all,
+   so a tap on a vote button looked like nothing had happened until the count
+   moved. A brief dim is the one signal that reads on a filled button and a
+   bare text button alike and moves no layout — no transform, so there is
+   nothing for the reduced-motion block to undo. */
+button:active:not([disabled]) { opacity: 0.75; }
+/* WCAG 2.2 target size (2.5.8): every standalone pointer target needs 24 CSS
+   px in both axes. Kept as one block so the floor is visible in one place. */
+/* biome-ignore lint/style/noDescendingSpecificity: WCAG 2.2 2.5.8 24px floor kept grouped */
+.gr-actions button, .gr-reaction, .gr-collapse, .gr-showmore, .gr-form .gr-notify, .gr-subscribe-manage, .gr-signed button, .gr-low-score, .gr-subscribe-drop {
+	min-height: 24px;
+}
+/* Touch screens: WCAG 2.5.5 (AAA) asks for 44px targets, and a reader reported
+   misclicking Report next to Reply on a phone. Coarse pointers only, so the
+   desktop layout stays as it is. */
+@media (pointer: coarse) {
+	.gr-actions { column-gap: 1.25rem; }
+	/* Every button, not a list of classes: the reply form's Post/Cancel are
+	   classless and a new control would otherwise ship under 44px. Covers
+	   .gr-actions button, .gr-reaction, .gr-collapse, .gr-showmore, the bell,
+	   tabs, toolbar, submit/cancel and Load more. button[class] is there to
+	   outrank the single-class 24px floor rules above (same specificity as
+	   .gr-vote and friends, later in the sheet). */
+	button, button[class], select, input:not([type="checkbox"]), .gr-form .gr-notify,
+	.gr-actions button, .gr-signed button, .gr-form .gr-forget, .gr-staff-toggle {
+		min-height: 44px;
+	}
+	/* Icon-sized and short-word buttons (vote, bell, Reply) also need the width. */
+	/* biome-ignore lint/style/noDescendingSpecificity: coarse-pointer catch-all intentionally overrides base sizes */
+	button, button[class], .gr-actions button, .gr-signed button, .gr-form .gr-forget { min-width: 44px; }
+	/* Up and down votes sit side by side: keep a mis-tap from landing on the
+	   other one. */
+	.gr-votes, .gr-page-votes { gap: 8px; }
+	/* iOS Safari zooms the page when a field under 16px is focused. Matching
+	   each field rule's (0,1,1) specificity beats inherited/0.9em sizes without
+	   !important. */
+	/* biome-ignore lint/style/noDescendingSpecificity: coarse-pointer catch-all prevents iOS auto-zoom without !important */
+	input, textarea, select, .gr-form input, .gr-form textarea,
+	.gr-reply-form input, .gr-reply-form textarea, .gr-subscribe-form input,
+	.gr-sort select { font-size: max(16px, 1em); }
+}
+@media (max-width: 480px) {
+	.gr-replies { padding-inline-start: 0.75rem; }
+	.gr-avatar { width: 32px; height: 32px; }
+	.gr-comment { gap: 0.5rem; }
+}
+/* No hover on touch, so the permalink's hover-only underline never shows: keep
+   it visible so the timestamp reads as a link. */
+@media (hover: none) { .gr-permalink { text-decoration: underline; } }
+/* The collapse triangle points at the reading direction. */
+.gr-collapse:dir(rtl) .gr-caret { display: inline-block; transform: scaleX(-1); }

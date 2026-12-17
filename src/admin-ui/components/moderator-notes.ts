@@ -1,0 +1,132 @@
+/**
+ * Moderator notes card, shared by the comment-detail and user-detail pages.
+ *
+ * Internal context on one target: what a mod wants to write down when there
+ * is no action to take yet. Every mod on the instance sees every note, and
+ * no reader ever does — see 0023_moderator_notes.sql for why that is a table
+ * of its own rather than more `audit_log.reason`.
+ *
+ * The list is server-rendered and a successful write reloads, which is how
+ * every other mutating surface in this admin behaves. Rendering it from an
+ * Alpine array instead would make the notes — the one thing on the page a
+ * moderator is meant to *read* before acting — vanish whenever the CDN
+ * carrying Alpine has a bad day.
+ */
+import type { ModeratorNoteWithAuthor } from "../../db/queries";
+import { escapeHtml, formatTs, jsLiteral } from "../escape";
+import { adminT, type AdminLocale, type AdminT } from "../i18n";
+
+// Quote a string as a single-quoted JS literal for the raw, double-quoted
+// Alpine attribute. The English source already used single quotes (`'Delete'`);
+// keeping that form means the English markup is byte-identical.
+const jsq = (s: string): string =>
+	`'${s
+		.replace(/\\/g, "\\\\")
+		.replace(/'/g, "\\'")
+		.replace(/"/g, "\\u0022")
+		.replace(/</g, "\\u003c")
+		.replace(/>/g, "\\u003e")
+		.replace(/&/g, "\\u0026")
+		.replace(/\r/g, "\\r")
+		.replace(/\n/g, "\\n")}'`;
+
+// Mirrors NOTE_BODY_MAX in routes/admin.ts, the same way reply-composer.ts
+// mirrors SAVED_REPLY_BODY_MAX: admin-ui is downstream of that module, so
+// importing the constant back would close a cycle. It only feeds the
+// textarea's `maxlength`; the server rejects an over-long body regardless.
+const NOTE_BODY_MAX = 4000;
+
+export type ModeratorNotesOptions = {
+	target_kind: "comment" | "user";
+	target_id: string;
+	notes: ModeratorNoteWithAuthor[];
+	/** Signed-in moderator; decides which delete buttons render. */
+	viewerId: string;
+	/** Admins can strike any note, not only their own. */
+	viewerIsAdmin: boolean;
+};
+
+const noteRow = (
+	n: ModeratorNoteWithAuthor,
+	canDelete: boolean,
+	t: AdminT,
+): string => `
+<li class="note">
+  <div class="note-meta muted">
+    <strong>${escapeHtml(n.author_name ?? n.author_id)}</strong>
+    · ${formatTs(n.created_at)}
+    ${
+			canDelete
+				? `<button type="button" class="btn bad note-del"
+              :disabled="busy" @click="remove(${jsLiteral(n.id)})">${t("Delete")}</button>`
+				: ""
+		}
+  </div>
+  <div class="note-body">${escapeHtml(n.body)}</div>
+</li>`;
+
+export const moderatorNotes = (
+	o: ModeratorNotesOptions,
+	locale: AdminLocale = "en",
+): string => {
+	const t = adminT(locale);
+	const rows = o.notes
+		.map((n) =>
+			noteRow(n, o.viewerIsAdmin || n.author_id === o.viewerId, t),
+		)
+		.join("");
+	const list = o.notes.length
+		? `<ul class="note-list">${rows}</ul>`
+		: `<p class="muted">${t("No notes yet. Anything written here is visible to every moderator and to no one else.")}</p>`;
+	return `
+<div class="card" x-data="{
+  body: '',
+  busy: false,
+  add() {
+    if (this.busy || !this.body.trim()) return;
+    this.busy = true;
+    return fetch('/admin/api/notes', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        target_kind: ${jsLiteral(o.target_kind)},
+        target_id: ${jsLiteral(o.target_id)},
+        body: this.body,
+      }),
+    }).then(r => {
+      if (!r.ok) throw new Error(${jsq(t("Could not save the note: "))} + r.status);
+      this.$dispatch('toast', { text: ${jsq(t("Note added"))} });
+      setTimeout(() => location.reload(), 600);
+    }).catch(e => {
+      this.busy = false;
+      this.$dispatch('toast', { text: e.message, kind: 'bad' });
+    });
+  },
+  remove(id) {
+    if (this.busy || !confirm(${jsq(t("Delete this note?"))})) return;
+    this.busy = true;
+    return fetch('/admin/api/notes/' + id, { method: 'DELETE' }).then(r => {
+      if (!r.ok) throw new Error(${jsq(t("Could not delete the note: "))} + r.status);
+      this.$dispatch('toast', { text: ${jsq(t("Note deleted"))} });
+      setTimeout(() => location.reload(), 600);
+    }).catch(e => {
+      this.busy = false;
+      this.$dispatch('toast', { text: e.message, kind: 'bad' });
+    });
+  }
+}">
+  <h3>${t("Moderator notes ({n})", { n: o.notes.length })}</h3>
+  <p class="muted" style="margin:0 0 0.5rem">
+    ${t("Internal to the moderation team — never shown to the commenter, and plain text, not markdown.")}
+  </p>
+  ${list}
+  <label style="display:block;margin-top:0.5rem">${t("Add a note")}<br>
+    <textarea x-model="body" rows="3" maxlength="${NOTE_BODY_MAX}"
+              placeholder="${t("Context for whoever picks this up next…")}"
+              style="width:100%;font-family:inherit"></textarea>
+  </label>
+  <p style="margin-top:0.5rem">
+    <button :disabled="busy || !body.trim()" @click="add()">${t("Add note")}</button>
+  </p>
+</div>`;
+};
